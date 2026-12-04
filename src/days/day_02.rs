@@ -124,4 +124,14 @@ mod tests {
             assert_eq!(rearranged_program_distance(program), expected, "{path}");
         }
     }
+
+    #[test]
+    fn part1_real_input() {
+        assert_eq!(super::part1(), 3_914);
+    }
+
+    #[test]
+    fn part2_real_input() {
+        assert_eq!(super::part2(), 6_451);
+    }
 }

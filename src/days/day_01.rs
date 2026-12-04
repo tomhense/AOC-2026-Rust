@@ -1,7 +1,7 @@
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, BufRead};
 use std::path::Path;
-use std::collections::HashMap;
 
 fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
 where
@@ -61,9 +61,7 @@ mod tests {
 
     #[test]
     fn part1_test_inputs() {
-        let cases = [
-            ("inputs/day_01/part_1/test_01.txt", 186_276),
-        ];
+        let cases = [("inputs/day_01/part_1/test_01.txt", 186_276)];
 
         for (path, expected) in cases {
             let lines = read_lines(path).expect("unable to read test input");
@@ -73,13 +71,21 @@ mod tests {
 
     #[test]
     fn part2_test_inputs() {
-        let cases = [
-            ("inputs/day_01/part_2/test_01.txt", 193_050),
-        ];
+        let cases = [("inputs/day_01/part_1/test_01.txt", 193_050)];
 
         for (path, expected) in cases {
             let lines = read_lines(path).expect("unable to read test input");
             assert_eq!(common_ids(lines, 3, true), expected, "{path}");
         }
+    }
+
+    #[test]
+    fn part1_real_input() {
+        assert_eq!(super::part1(), 11_420_235);
+    }
+
+    #[test]
+    fn part2_real_input() {
+        assert_eq!(super::part2(), 54_025_476);
     }
 }
