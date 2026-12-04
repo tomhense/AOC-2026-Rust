@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::fs;
 
 fn common_ids(input: &str, n: usize, asc: bool) -> i32 {
     let mut id_occurance_map: HashMap<i32, i32> = HashMap::new();
@@ -44,7 +43,7 @@ pub fn part2(input: &str) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use super::fs;
+    use std::fs;
 
     #[test]
     fn part1_test_inputs() {
