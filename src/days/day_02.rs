@@ -1,5 +1,3 @@
-use std::fs;
-
 fn parse_program(program_str: &str) -> Vec<i32> {
     let mut program = Vec::new();
     for i in program_str.chars() {
@@ -76,21 +74,19 @@ fn rearranged_program_distance(program: Vec<i32>) -> i32 {
     return position;
 }
 
-pub fn part1() -> i32 {
-    let program_str = fs::read_to_string("inputs/day_02/input.txt").expect("Unable to read file!");
-    let program = parse_program(&program_str);
+pub fn part1(input: &str) -> i32 {
+    let program = parse_program(input);
     return calculate_travel_distance(program);
 }
 
-pub fn part2() -> i32 {
-    let program_str = fs::read_to_string("inputs/day_02/input.txt").expect("Unable to read file!");
-    let program = parse_program(&program_str);
+pub fn part2(input: &str) -> i32 {
+    let program = parse_program(input);
     return rearranged_program_distance(program);
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{calculate_travel_distance, parse_program, rearranged_program_distance};
+    use super::{part1, part2};
     use std::fs;
 
     #[test]
@@ -104,8 +100,7 @@ mod tests {
 
         for (path, expected) in cases {
             let input = fs::read_to_string(path).expect("unable to read test input");
-            let program = parse_program(&input);
-            assert_eq!(calculate_travel_distance(program), expected, "{path}");
+            assert_eq!(part1(&input), expected, "{path}");
         }
     }
 
@@ -120,18 +115,14 @@ mod tests {
 
         for (path, expected) in cases {
             let input = fs::read_to_string(path).expect("unable to read test input");
-            let program = parse_program(&input);
-            assert_eq!(rearranged_program_distance(program), expected, "{path}");
+            assert_eq!(part2(&input), expected, "{path}");
         }
     }
 
     #[test]
-    fn part1_real_input() {
-        assert_eq!(super::part1(), 3_914);
-    }
-
-    #[test]
-    fn part2_real_input() {
-        assert_eq!(super::part2(), 6_451);
+    fn real_input_both_parts() {
+        let input = fs::read_to_string("inputs/day_02/input.txt").expect("unable to read input");
+        assert_eq!(super::part1(&input), 3_914);
+        assert_eq!(super::part2(&input), 6_451);
     }
 }

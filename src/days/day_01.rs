@@ -1,22 +1,11 @@
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::{self, BufRead};
-use std::path::Path;
+use std::fs;
 
-fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
-where
-    P: AsRef<Path>,
-{
-    let file = File::open(filename)?;
-    Ok(io::BufReader::new(file).lines())
-}
-
-fn common_ids(lines: io::Lines<io::BufReader<File>>, n: usize, asc: bool) -> i32 {
+fn common_ids(input: &str, n: usize, asc: bool) -> i32 {
     let mut id_occurance_map: HashMap<i32, i32> = HashMap::new();
 
     // Fill hashmap
-    for line_result in lines {
-        let line = line_result.expect("Failed to read line from file");
+    for line in input.lines() {
         let line_id = line.parse::<i32>().unwrap();
 
         let count = id_occurance_map.entry(line_id).or_insert(0);
@@ -45,27 +34,25 @@ fn common_ids(lines: io::Lines<io::BufReader<File>>, n: usize, asc: bool) -> i32
     return product;
 }
 
-pub fn part1() -> i32 {
-    let lines = read_lines("inputs/day_01/input.txt").expect("Unable to read file!");
-    return common_ids(lines, 3, false);
+pub fn part1(input: &str) -> i32 {
+    return common_ids(input, 3, false);
 }
 
-pub fn part2() -> i32 {
-    let lines = read_lines("inputs/day_01/input.txt").expect("Unable to read file!");
-    return common_ids(lines, 3, true);
+pub fn part2(input: &str) -> i32 {
+    return common_ids(input, 3, true);
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{common_ids, read_lines};
+    use super::fs;
 
     #[test]
     fn part1_test_inputs() {
         let cases = [("inputs/day_01/part_1/test_01.txt", 186_276)];
 
         for (path, expected) in cases {
-            let lines = read_lines(path).expect("unable to read test input");
-            assert_eq!(common_ids(lines, 3, false), expected, "{path}");
+            let input = fs::read_to_string(path).expect("unable to read test input");
+            assert_eq!(super::part1(&input), expected, "{path}");
         }
     }
 
@@ -74,18 +61,15 @@ mod tests {
         let cases = [("inputs/day_01/part_1/test_01.txt", 193_050)];
 
         for (path, expected) in cases {
-            let lines = read_lines(path).expect("unable to read test input");
-            assert_eq!(common_ids(lines, 3, true), expected, "{path}");
+            let input = fs::read_to_string(path).expect("unable to read test input");
+            assert_eq!(super::part2(&input), expected, "{path}");
         }
     }
 
     #[test]
-    fn part1_real_input() {
-        assert_eq!(super::part1(), 11_420_235);
-    }
-
-    #[test]
-    fn part2_real_input() {
-        assert_eq!(super::part2(), 54_025_476);
+    fn real_input_both_parts() {
+        let input = fs::read_to_string("inputs/day_01/input.txt").expect("unable to read input");
+        assert_eq!(super::part1(&input), 11_420_235);
+        assert_eq!(super::part2(&input), 54_025_476);
     }
 }
