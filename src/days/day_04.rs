@@ -4,7 +4,7 @@ fn barcode(input: &str) -> i32 {
 
 pub fn part1(input: &str) -> i32 {
     let mut sum = 0;
-    for line in input.split("\n") {
+    for line in input.lines() {
         sum += barcode(line);
     }
     return sum;
