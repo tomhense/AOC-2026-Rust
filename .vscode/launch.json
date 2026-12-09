@@ -4,10 +4,24 @@
 		{
 			"type": "lldb",
 			"request": "launch",
-			"name": "Debug Rust",
+			"name": "Debug AOC-2025-Rust",
 			"cargo": {
-				"args": ["build", "--manifest-path", "${fileDirname}/../Cargo.toml"]
-			}
+				"args": [
+					"build",
+					"--manifest-path",
+					"${workspaceFolder}/Cargo.toml",
+					"--bin",
+					"AOC-2025-Rust"
+				],
+				"filter": {
+					"name": "AOC-2025-Rust",
+					"kind": "bin"
+				}
+			},
+			"cwd": "${workspaceFolder}",
+			"args": [],
+			"env": {},
+			"terminal": "integrated"
 		}
 	]
 }

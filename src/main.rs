@@ -30,4 +30,9 @@ fn main() {
 		std::fs::read_to_string("inputs/day_06/input.txt").expect("Unable to read day 06 input");
 	println!("Day 06 Part 1: {}", days::day_06::part1(&day_06_input));
 	println!("Day 06 Part 2: {}", days::day_06::part2(&day_06_input));
+
+	let day_07_input =
+		std::fs::read_to_string("inputs/day_07/input.txt").expect("Unable to read day 07 input");
+	println!("Day 07 Part 1: {}", days::day_07::part1(&day_07_input));
+	println!("Day 07 Part 2: {}", days::day_07::part2(&day_07_input));
 }
