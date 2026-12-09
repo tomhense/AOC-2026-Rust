@@ -1,6 +1,7 @@
-use std::{collections::HashSet, hash::Hash, println};
+use std::{collections::HashSet, hash::Hash};
 use regex::regex;
-use itertools::{repeat_n, Itertools};
+
+#[cfg(debug_assertions)]
 use std::fmt::Write;
 
 
@@ -71,52 +72,42 @@ fn button_sequence_to_str(sequence: &Vec<&Button>) -> String {
     return output;
 }
 
-fn eval_button_sequence(sequence: Vec<&Button>) -> Option<i32> {
-    assert!(sequence.len() > 0, "Given button sequence to evaulte was empty");
-    if sequence[0].button_type == ButtonType::Backspace 
-        || sequence[0].button_type == ButtonType::Divide
-        || sequence[0].button_type == ButtonType::Multiply
-        || sequence[0].button_type == ButtonType::Octal {
-        return None;
-    }
-    
-    let mut eval_value = 0;
-    for button in &sequence {
-        let mut temp_value = eval_value;
-        if button.button_type == ButtonType::Multiply {
-            temp_value *= button.value_a;
-        } else if button.button_type == ButtonType::Divide {
-            temp_value /= button.value_a;
-        } else if button.button_type == ButtonType::Replace {
-            temp_value = (eval_value.to_string().replace(&button.value_a.to_string(), &button.value_b.to_string())).parse::<i32>().unwrap();
-        } else if button.button_type == ButtonType::Octal {
-            temp_value = format!("{:o}", eval_value).parse().unwrap();
-        } else if button.button_type == ButtonType::Backspace {
-            temp_value = (eval_value / 10).max(0);
-        } else {
-            temp_value = eval_value * 10 + button.value_a;
-        }
-        
-        // Part 2: Skip pressing buttons that would cause the value to exceed four digits
-        if temp_value <= 9999 {
-            eval_value = temp_value;
-        }
-    }
-    
-    //println!("Evaluated button sequence {} to {}", button_sequence_to_str(&sequence), eval_value);
-    assert!(eval_value >= 0, "Evaluated button sequence resulted in a negative value");
-    return Some(eval_value);
+fn press_button(button: &Button, eval_value: i32) -> i32 {
+    let temp_value = if button.button_type == ButtonType::Multiply {
+        eval_value * button.value_a
+    } else if button.button_type == ButtonType::Divide {
+        eval_value / button.value_a
+    } else if button.button_type == ButtonType::Replace {
+        eval_value.to_string()
+            .replace(&button.value_a.to_string(), &button.value_b.to_string())
+            .parse::<i32>().unwrap()
+    } else if button.button_type == ButtonType::Octal {
+        format!("{:o}", eval_value).parse().unwrap()
+    } else if button.button_type == ButtonType::Backspace {
+        eval_value / 10
+    } else {
+        eval_value * 10 + button.value_a
+    };
+
+    // Part 2: Ignore presses that would cause the value to exceed four digits.
+    if temp_value <= 9999 { temp_value } else { eval_value }
 }
 
 fn button_permutations(buttons: &HashSet<Button>, k: usize) -> i32 {
-    let mut reached_values: HashSet<i32> = HashSet::new();
-    for perm in repeat_n(buttons.iter(), k).multi_cartesian_product() {
-        if let Some(evaluated_value) = eval_button_sequence(perm) {
-           reached_values.insert(evaluated_value);
-        }
+    assert!(k > 0, "Given button sequence to evaluate was empty");
+    let mut reached_values: HashSet<i32> = buttons.iter()
+        .filter(|button| button.button_type == ButtonType::Simple || button.button_type == ButtonType::Replace)
+        .map(|button| press_button(button, 0))
+        .collect();
+
+    // The next state depends only on the current value, so duplicate paths can be merged.
+    for _ in 1..k {
+        reached_values = reached_values.iter()
+            .flat_map(|&value| buttons.iter().map(move |button| press_button(button, value)))
+            .collect();
     }
-    
-    return reached_values.iter().sum();
+
+    reached_values.iter().sum()
 }
 
 pub fn part1(input: &str) -> i32 {
@@ -127,13 +118,15 @@ pub fn part1(input: &str) -> i32 {
 
 pub fn part2(input: &str) -> i32 {
     let buttons = parse_input(input);
-    let permutation_sum = button_permutations(&buttons, 12);
+    let permutation_sum = button_permutations(&buttons, 16);
 	return permutation_sum;
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{part1, part2};
+    use super::{button_permutations, parse_input, part1, part2, press_button, ButtonType};
+    use itertools::{repeat_n, Itertools};
+    use std::collections::HashSet;
     use std::fs;
 
     #[test]
@@ -145,6 +138,22 @@ mod tests {
         for (path, expected) in cases {
             let input = fs::read_to_string(path).expect("unable to read test input");
             assert_eq!(part1(&input), expected, "{path}");
+        }
+    }
+
+    #[test]
+    fn deduplicated_search_matches_sequence_enumeration() {
+        for input in ["[9] [*9] [/2] [1->9] [oct] [bksp]", "[0->9] [7] [*6]", "[oct] [*2]"] {
+            let buttons = parse_input(input);
+            for k in 1..=4 {
+                let expected: HashSet<_> = repeat_n(buttons.iter(), k)
+                    .multi_cartesian_product()
+                    .filter(|sequence| sequence[0].button_type == ButtonType::Simple
+                        || sequence[0].button_type == ButtonType::Replace)
+                    .map(|sequence| sequence.into_iter().fold(0, |value, button| press_button(button, value)))
+                    .collect();
+                assert_eq!(button_permutations(&buttons, k), expected.iter().sum(), "{input}, {k} presses");
+            }
         }
     }
 
