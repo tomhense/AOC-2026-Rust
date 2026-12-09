@@ -49,6 +49,8 @@ fn parse_input(input: &str) -> HashSet<Button> {
     return buttons;
 }
 
+#[cfg(debug_assertions)]
+#[allow(dead_code)]
 fn button_sequence_to_str(sequence: &Vec<&Button>) -> String {
     let mut output = String::new();
     for button in sequence {
@@ -71,28 +73,37 @@ fn button_sequence_to_str(sequence: &Vec<&Button>) -> String {
 
 fn eval_button_sequence(sequence: Vec<&Button>) -> Option<i32> {
     assert!(sequence.len() > 0, "Given button sequence to evaulte was empty");
-    if sequence[0].button_type != ButtonType::Simple {
+    if sequence[0].button_type == ButtonType::Backspace 
+        || sequence[0].button_type == ButtonType::Divide
+        || sequence[0].button_type == ButtonType::Multiply
+        || sequence[0].button_type == ButtonType::Octal {
         return None;
     }
     
-    let mut eval_value = sequence[0].value_a;
-    for i in 1..sequence.len() {
-        if sequence[i].button_type == ButtonType::Multiply {
-            eval_value *= sequence[i].value_a;
-        } else if sequence[i].button_type == ButtonType::Divide {
-            eval_value /= sequence[i].value_a;
-        } else if sequence[i].button_type == ButtonType::Replace {
-            eval_value = (eval_value.to_string().replace(&sequence[i].value_a.to_string(), &sequence[i].value_b.to_string())).parse::<i32>().unwrap();
-        } else if sequence[i].button_type == ButtonType::Octal {
-            eval_value = format!("{:o}", eval_value).parse().unwrap();
-        } else if sequence[i].button_type == ButtonType::Backspace {
-            eval_value = (eval_value / 10).max(0);
+    let mut eval_value = 0;
+    for button in &sequence {
+        let mut temp_value = eval_value;
+        if button.button_type == ButtonType::Multiply {
+            temp_value *= button.value_a;
+        } else if button.button_type == ButtonType::Divide {
+            temp_value /= button.value_a;
+        } else if button.button_type == ButtonType::Replace {
+            temp_value = (eval_value.to_string().replace(&button.value_a.to_string(), &button.value_b.to_string())).parse::<i32>().unwrap();
+        } else if button.button_type == ButtonType::Octal {
+            temp_value = format!("{:o}", eval_value).parse().unwrap();
+        } else if button.button_type == ButtonType::Backspace {
+            temp_value = (eval_value / 10).max(0);
         } else {
-            eval_value = eval_value * 10 + sequence[i].value_a;
+            temp_value = eval_value * 10 + button.value_a;
+        }
+        
+        // Part 2: Skip pressing buttons that would cause the value to exceed four digits
+        if temp_value <= 9999 {
+            eval_value = temp_value;
         }
     }
     
-    println!("Evaluated button sequence {} to {}", button_sequence_to_str(&sequence), eval_value);
+    //println!("Evaluated button sequence {} to {}", button_sequence_to_str(&sequence), eval_value);
     assert!(eval_value >= 0, "Evaluated button sequence resulted in a negative value");
     return Some(eval_value);
 }
@@ -110,12 +121,14 @@ fn button_permutations(buttons: &HashSet<Button>, k: usize) -> i32 {
 
 pub fn part1(input: &str) -> i32 {
     let buttons = parse_input(input);
-    let num_permutations = button_permutations(&buttons, 3);
-	return num_permutations;
+    let permutation_sum = button_permutations(&buttons, 3);
+	return permutation_sum;
 }
 
 pub fn part2(input: &str) -> i32 {
-    return 0;
+    let buttons = parse_input(input);
+    let permutation_sum = button_permutations(&buttons, 12);
+	return permutation_sum;
 }
 
 #[cfg(test)]
@@ -132,6 +145,18 @@ mod tests {
         for (path, expected) in cases {
             let input = fs::read_to_string(path).expect("unable to read test input");
             assert_eq!(part1(&input), expected, "{path}");
+        }
+    }
+
+    #[test]
+    fn part2_test_inputs() {
+        let cases = [
+            ("inputs/day_05/part_1/test_01.txt", 35332647),
+        ];
+
+        for (path, expected) in cases {
+            let input = fs::read_to_string(path).expect("unable to read test input");
+            assert_eq!(part2(&input), expected, "{path}");
         }
     }
 }
