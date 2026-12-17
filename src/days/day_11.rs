@@ -1,21 +1,21 @@
-use std::{println};
+use std::{collections::HashSet, hash::Hash, println};
 use regex::{regex};
 use rayon::prelude::*;
 
-#[derive(Debug, Eq, Hash, PartialEq)]
+#[derive(Debug, Eq, Hash, PartialEq, Clone)]
 enum Op {
 	Add,
 	Sub,
 }
 
-#[derive(Debug, Eq, Hash, PartialEq)]
+#[derive(Debug, Eq, Hash, PartialEq, Clone)]
 enum CondType {
 	None,
 	Less,
 	Greater,
 }
 
-#[derive(Eq, Hash, PartialEq)]
+#[derive(Eq, Hash, PartialEq, Clone)]
 struct Instruction {
 	op: Op,
 	value: i64,
@@ -89,16 +89,70 @@ pub fn part1(input: &str) -> i64 {
 	return run_program(&instructions, 2026);
 }
 
+
+fn backtrack_program(instructions: &[Instruction], end_acc: i64, matching_location_ids: &mut HashSet<i64>) {
+	if instructions.is_empty() {
+		matching_location_ids.insert(end_acc);
+		return;
+	}
+
+	let acc ;
+	let instruction = instructions.first().unwrap();
+	if instruction.op == Op::Add {
+		acc = end_acc - instruction.value;
+	} else {
+		acc = -end_acc + instruction.value;
+	}
+	
+	if instruction.cond_type == CondType::None || (instruction.cond_type == CondType::Less && acc < instruction.cond_value) || (instruction.cond_type == CondType::Greater && acc > instruction.cond_value) {	
+		backtrack_program(&instructions[1..], acc, matching_location_ids);
+	} else {
+		backtrack_program(&instructions[1..], end_acc, matching_location_ids);
+	}
+}
+
 pub fn part2(input: &str) -> i64 {
 	let instructions = parse_input(input);
 
-	let count: i64 = (0..50_000_000)
-		.into_par_iter()
-		.filter(|&i| run_program(&instructions, i) == 2026)
-		.count() as i64;
+	let mut instructions_stack = instructions.clone();
+	instructions_stack.reverse();
+	let mut matching_location_ids: HashSet<i64> = HashSet::new();
+	backtrack_program(&instructions_stack, 2026, &mut matching_location_ids);
+	
+	/*
+	println!("First phase completed");
+	let filtered_matching_location_ids: HashSet<i64> = matching_location_ids.iter().filter(|x| run_program(&instructions, **x) == 2026).copied().collect();
+	
+	for id in &matching_location_ids {
+		println!("Location ID: {}", id);
+	}
+	
+	return filtered_matching_location_ids.len() as i64;
+	*/
 
-	return count;
+	return matching_location_ids.len() as i64;
 }
+
+/*
+fn backtrack_program(instructions: &[Instruction]) -> i128 {
+	if instructions.is_empty() {
+		return 1;
+	}
+
+	if instructions.first().unwrap().cond_type == CondType::None {	
+		return backtrack_program(&instructions[1..]);
+	} else {
+		// The condition could succeed or fail so the path branches in two
+		return backtrack_program(&instructions[1..]) * 2;
+	}
+}
+
+pub fn part2(input: &str) -> i128 {
+	let mut instructions = parse_input(input);
+	instructions.reverse();
+	return backtrack_program(&instructions);
+}
+*/
 
 #[cfg(test)]
 mod tests {
