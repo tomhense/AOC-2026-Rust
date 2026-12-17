@@ -60,19 +60,4 @@ fn main() {
 	//	std::fs::read_to_string("inputs/day_12/input.txt").expect("Unable to read day 12 input");
 	//println!("Day 12 Part 1: {}", days::day_12::part1(&day_12_input));
 	//println!("Day 12 Part 2: {}", days::day_12::part2(&day_12_input));
-	
-	//let day_13_input =
-	//	std::fs::read_to_string("inputs/day_13/input.txt").expect("Unable to read day 13 input");
-	//println!("Day 13 Part 1: {}", days::day_13::part1(&day_13_input));
-	//println!("Day 13 Part 2: {}", days::day_13::part2(&day_13_input));
-	
-	//let day_14_input =
-	//	std::fs::read_to_string("inputs/day_14/input.txt").expect("Unable to read day 14 input");
-	//println!("Day 14 Part 1: {}", days::day_14::part1(&day_14_input));
-	//println!("Day 14 Part 2: {}", days::day_14::part2(&day_14_input));
-	
-	//let day_15_input =
-	//	std::fs::read_to_string("inputs/day_15/input.txt").expect("Unable to read day 15 input");
-	//println!("Day 15 Part 1: {}", days::day_15::part1(&day_15_input));
-	//println!("Day 15 Part 2: {}", days::day_15::part2(&day_15_input));
 }
