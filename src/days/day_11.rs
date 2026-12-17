@@ -1,21 +1,20 @@
-use std::{collections::HashSet, hash::Hash, println};
+use std::println;
 use regex::{regex};
-use rayon::prelude::*;
 
-#[derive(Debug, Eq, Hash, PartialEq, Clone)]
+#[derive(Debug, Eq, PartialEq, Clone)]
 enum Op {
 	Add,
 	Sub,
 }
 
-#[derive(Debug, Eq, Hash, PartialEq, Clone)]
+#[derive(Debug, Eq, PartialEq, Clone)]
 enum CondType {
 	None,
 	Less,
 	Greater,
 }
 
-#[derive(Eq, Hash, PartialEq, Clone)]
+#[derive(Eq, PartialEq, Clone)]
 struct Instruction {
 	op: Op,
 	value: i64,
@@ -63,7 +62,7 @@ fn parse_input(input: &str) -> Vec<Instruction> {
 			println!("Error line was no match: {}", line);
 		}
 	}
-	return instructions;
+	instructions
 }
 
 fn run_program(instructions: &Vec<Instruction>, initial_acc: i64) -> i64 {
@@ -81,56 +80,90 @@ fn run_program(instructions: &Vec<Instruction>, initial_acc: i64) -> i64 {
 		
 		//println!("ACC={}", acc);
 	}
-	return acc;
+	acc
 }
 
 pub fn part1(input: &str) -> i64 {
 	let instructions = parse_input(input);
-	return run_program(&instructions, 2026);
+	run_program(&instructions, 2026)
 }
 
 
-fn backtrack_program(instructions: &[Instruction], end_acc: i64, matching_location_ids: &mut HashSet<i64>) {
-	if instructions.is_empty() {
-		matching_location_ids.insert(end_acc);
-		return;
-	}
+type Range = (i64, i64);
 
-	let acc ;
-	let instruction = instructions.first().unwrap();
-	if instruction.op == Op::Add {
-		acc = end_acc - instruction.value;
-	} else {
-		acc = -end_acc + instruction.value;
+fn inverse_range(instruction: &Instruction, (lo, hi): Range) -> Range {
+	match &instruction.op {
+		Op::Add => (lo - instruction.value, hi - instruction.value),
+		Op::Sub => (instruction.value - hi, instruction.value - lo),
 	}
-	
-	if instruction.cond_type == CondType::None || (instruction.cond_type == CondType::Less && acc < instruction.cond_value) || (instruction.cond_type == CondType::Greater && acc > instruction.cond_value) {	
-		backtrack_program(&instructions[1..], acc, matching_location_ids);
-	} else {
-		backtrack_program(&instructions[1..], end_acc, matching_location_ids);
+}
+
+fn intersect_range(range: Range, bounds: Range) -> Option<Range> {
+	let lo = range.0.max(bounds.0);
+	let hi = range.1.min(bounds.1);
+	(lo <= hi).then_some((lo, hi))
+}
+
+fn merge_ranges(mut ranges: Vec<Range>) -> Vec<Range> {
+	ranges.sort_unstable_by_key(|range| range.0);
+	let mut merged: Vec<Range> = Vec::new();
+	for (lo, hi) in ranges {
+		if let Some(last) = merged.last_mut()
+			&& lo <= last.1.saturating_add(1)
+		{
+			last.1 = last.1.max(hi);
+			continue;
+		}
+		merged.push((lo, hi));
 	}
+	merged
+}
+
+fn reverse_instruction(instruction: &Instruction, ranges: &[Range]) -> Vec<Range> {
+	let mut previous = Vec::new();
+	for &range in ranges {
+		match &instruction.cond_type {
+			CondType::None => previous.push(inverse_range(instruction, range)),
+			CondType::Less => {
+				if instruction.cond_value > i64::MIN
+					&& let Some(preimage) = intersect_range(
+						inverse_range(instruction, range),
+						(i64::MIN, instruction.cond_value - 1),
+					)
+				{
+					previous.push(preimage);
+				}
+				if let Some(preimage) = intersect_range(range, (instruction.cond_value, i64::MAX)) {
+					previous.push(preimage);
+				}
+			}
+			CondType::Greater => {
+				if instruction.cond_value < i64::MAX
+					&& let Some(preimage) = intersect_range(
+						inverse_range(instruction, range),
+						(instruction.cond_value + 1, i64::MAX),
+					)
+				{
+					previous.push(preimage);
+				}
+				if let Some(preimage) = intersect_range(range, (i64::MIN, instruction.cond_value)) {
+					previous.push(preimage);
+				}
+			}
+		}
+	}
+	merge_ranges(previous)
 }
 
 pub fn part2(input: &str) -> i64 {
 	let instructions = parse_input(input);
-
-	let mut instructions_stack = instructions.clone();
-	instructions_stack.reverse();
-	let mut matching_location_ids: HashSet<i64> = HashSet::new();
-	backtrack_program(&instructions_stack, 2026, &mut matching_location_ids);
-	
-	/*
-	println!("First phase completed");
-	let filtered_matching_location_ids: HashSet<i64> = matching_location_ids.iter().filter(|x| run_program(&instructions, **x) == 2026).copied().collect();
-	
-	for id in &matching_location_ids {
-		println!("Location ID: {}", id);
+	let mut ranges: Vec<Range> = vec![(2026, 2026)];
+	for instruction in instructions.iter().rev() {
+		ranges = reverse_instruction(instruction, &ranges);
 	}
-	
-	return filtered_matching_location_ids.len() as i64;
-	*/
-
-	return matching_location_ids.len() as i64;
+	ranges.iter()
+		.map(|(lo, hi)| *hi as i128 - *lo as i128 + 1)
+		.sum::<i128>() as i64
 }
 
 /*
