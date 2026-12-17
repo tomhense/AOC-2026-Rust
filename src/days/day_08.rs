@@ -13,7 +13,7 @@ mod tests {
 
 	#[test]
 	fn part1_test_inputs() {
-		let cases = [("inputs/day_07/part_1/test_01.txt", "dceacbed")];
+		let cases = [("inputs/day_08/part_1/test_01.txt", "dceacbed")];
 
 		for (path, expected) in cases {
 			let input = fs::read_to_string(path).expect("unable to read test input");

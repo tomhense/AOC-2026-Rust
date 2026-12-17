@@ -14,9 +14,9 @@ mod tests {
 	#[test]
 	fn part1_test_inputs() {
 		let cases = [
-			("inputs/day_07/part_1/test_01.txt", 290521)
-			("inputs/day_07/part_1/test_02.txt", 50104)
-			("inputs/day_07/part_1/test_03.txt", 1853455)
+			("inputs/day_09/part_1/test_01.txt", 290521)
+			("inputs/day_09/part_1/test_02.txt", 50104)
+			("inputs/day_09/part_1/test_03.txt", 1853455)
 		];
 
 		for (path, expected) in cases {

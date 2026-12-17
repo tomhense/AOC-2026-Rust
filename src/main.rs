@@ -51,10 +51,10 @@ fn main() {
 	println!("Day 10 Part 1: {}", days::day_10::part1(&day_10_input));
 	//println!("Day 10 Part 2: {}", days::day_10::part2(&day_10_input));
 	
-	//let day_11_input =
-	//	std::fs::read_to_string("inputs/day_11/input.txt").expect("Unable to read day 11 input");
-	//println!("Day 11 Part 1: {}", days::day_11::part1(&day_11_input));
-	//println!("Day 11 Part 2: {}", days::day_11::part2(&day_11_input));
+	let day_11_input =
+		std::fs::read_to_string("inputs/day_11/input.txt").expect("Unable to read day 11 input");
+	println!("Day 11 Part 1: {}", days::day_11::part1(&day_11_input));
+	println!("Day 11 Part 2: {}", days::day_11::part2(&day_11_input));
 	
 	//let day_12_input =
 	//	std::fs::read_to_string("inputs/day_12/input.txt").expect("Unable to read day 12 input");

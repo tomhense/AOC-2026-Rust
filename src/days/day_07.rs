@@ -1,4 +1,4 @@
-use std::{collections::{HashMap, HashSet}, hash::Hash, println};
+use std::{collections::{HashMap, HashSet}, println};
 use regex::regex;
 enum Instruction {
     Position { pos: (i32, i32) },
