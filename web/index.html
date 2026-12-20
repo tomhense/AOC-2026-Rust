@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Advent of Code Rust WASM runner</title>
+	<style>
+		:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+		body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+		.controls { display: flex; gap: .75rem; align-items: center; margin: 1rem 0; }
+		select, button { font: inherit; padding: .45rem .7rem; }
+		textarea { box-sizing: border-box; width: 100%; min-height: 18rem; font: 14px/1.45 ui-monospace, monospace; }
+		pre { min-height: 3rem; padding: 1rem; background: color-mix(in srgb, CanvasText 8%, Canvas); white-space: pre-wrap; }
+		#status { min-height: 1.5rem; color: GrayText; }
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Advent of Code Rust WASM runner</h1>
+		<p>Choose a day and run its Rust solver in this browser. The checked-in input is preloaded; edit it here to try another case.</p>
+		<div class="controls">
+			<label for="day">Day</label>
+			<select id="day">
+				<option value="1">Day 1</option>
+				<option value="2">Day 2</option>
+				<option value="3">Day 3</option>
+				<option value="5">Day 5</option>
+				<option value="6">Day 6</option>
+				<option value="7">Day 7</option>
+				<option value="8">Day 8</option>
+				<option value="10">Day 10</option>
+				<option value="11">Day 11</option>
+			</select>
+			<button id="run" type="button" disabled>Loading WebAssembly…</button>
+		</div>
+		<label for="input">Input</label>
+		<textarea id="input" spellcheck="false"></textarea>
+		<h2>Output</h2>
+		<pre id="output" aria-live="polite"></pre>
+		<div id="status" role="status"></div>
+	</main>
+	<script type="module" src="./app.js"></script>
+</body>
+</html>
